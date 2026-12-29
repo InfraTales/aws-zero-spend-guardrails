@@ -16,7 +16,7 @@ It also has `npm run free-tier-report`, a read-only script that prints this mont
 
 ## What it costs
 
-Nothing, inside the free allowances. AWS Budgets is free for monitoring, and the first two budgets with actions are free each month. This stack has one. Cost Anomaly Detection has no charge. SNS sends the first 1,000 emails each month for free, far more than these alerts need. [docs/cost.md](docs/cost.md) has the sources and the one choice that would cost money (a KMS key for the topic).
+Nothing, inside the free allowances — that is an estimate based on the allowances and prices sourced in [docs/cost.md](docs/cost.md), not a guarantee that an account using this stack can never bill. AWS Budgets is free for monitoring, and the first two budgets with actions are free each month. This stack has one. Cost Anomaly Detection has no charge. SNS sends the first 1,000 emails each month for free, far more than these alerts need. [docs/cost.md](docs/cost.md) has the sources and the one choice that would cost money (a KMS key for the topic).
 
 ## Deploy
 
@@ -75,6 +75,14 @@ Once actual spend reaches the limit, AWS Budgets attaches the `ZeroSpendGuardrai
 
 It doesn't stop anything that's already running. A NAT gateway created before the freeze keeps billing until you delete it. It also doesn't apply to the root user, which is one more reason to work in a role. And it only covers the roles and groups you name: if your role can assume some other role that isn't named, that role can still create resources, so name it too. [docs/runbook.md](docs/runbook.md) says what to do when the freeze fires and how to lift it.
 
+## Limits: this is not a hard spending cap
+
+Budgets alert and the budget action freezes the roles/groups you name, but
+nothing here is a hard cap on an AWS bill: resources already running keep
+billing, the root user is not covered, and unnamed roles are not frozen
+(details above). For AI-specific spend controls, see the related
+[bedrock-cost-controls](https://github.com/InfraTales/bedrock-cost-controls).
+
 ## Tests
 
 | Command | What runs |
@@ -93,3 +101,26 @@ Each key safeguard was broken on purpose once to confirm a test fails: the budge
 ## Clean up
 
 `npx cdk destroy` removes the whole stack, budgets included. If the freeze sits on a role when you destroy, reverse the action in the AWS Budgets console first, or detach the policy from the role, so CloudFormation can delete the policy.
+
+## The $0 / always-free series
+
+This repo is one of six InfraTales repos about staying inside AWS always-free
+allowances. "$0" here means $0 only while usage stays within those allowances;
+allowances are account-wide, so other workloads in the same account count too.
+
+- [lambda-always-free-api](https://github.com/InfraTales/lambda-always-free-api) — an API inside Lambda's always-free tier
+- [aws-zero-spend-guardrails](https://github.com/InfraTales/aws-zero-spend-guardrails) — budgets, alerts and a spend freeze for a new account
+- [dynamodb-always-free-design](https://github.com/InfraTales/dynamodb-always-free-design) — DynamoDB design around the always-free capacity
+- [cognito-free-auth](https://github.com/InfraTales/cognito-free-auth) — authentication within the free allowance
+- [free-scheduled-workflows](https://github.com/InfraTales/free-scheduled-workflows) — scheduled workflows within free allowances
+- [free-tier-observability](https://github.com/InfraTales/free-tier-observability) — observability within free allowances
+
+## License
+
+Licensed MIT-0, as [LICENSE](LICENSE) describes.
+
+## About
+
+Created by Rahul Ladumor / [InfraTales](https://github.com/InfraTales).
+More production-AWS writing and reference architectures:
+[rahulladumor.com](https://rahulladumor.com).
